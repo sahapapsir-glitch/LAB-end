@@ -59,6 +59,10 @@
 
     /* Movie Grid */
     .movies-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 35px; }
+    
+    /* แก้ไขส่วนของลิงก์ที่เป็น Grid Item */
+    .movie-link { text-decoration: none; display: block; }
+    
     .movie-card { 
         position: relative; 
         border-radius: 16px; 
@@ -68,6 +72,7 @@
         aspect-ratio: 2/3; 
         border: 1px solid rgba(255, 255, 255, 0.05);
         cursor: pointer;
+        height: 100%;
     }
     .movie-card:hover { 
         transform: translateY(-12px); 
@@ -133,24 +138,24 @@
 
     <div class="movies-container" id="moviesContainer">
         {% for movie in movies %}
-        <a href="{% url 'movie_detail' movie.pk %}" style="text-decoration: none;">
-        <div class="movie-card" data-genre="{% for g in movie.genres.all %}{{ g.name|lower }} {% endfor %}" data-title="{{ movie.title|lower }}">
-            <div class="movie-rating">★ {{ movie.rating }}</div>
-            {% if movie.image_url %}
-                <img src="{{ movie.image_url }}" alt="{{ movie.title }}">
-            {% else %}
-                <img src="https://via.placeholder.com/220x330?text=No+Image" alt="No Image">
-            {% endif %}
-            <div class="movie-overlay">
-                <div class="movie-title">{{ movie.title }}</div>
-                <div class="movie-year">{{ movie.year }}</div>
-                <span class="movie-genre">
-                    {% for genre in movie.genres.all %}
-                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                </span>
+        <a href="{% url 'movie_detail' movie.pk %}" class="movie-link" data-genre="{% for g in movie.genres.all %}{{ g.name|lower }} {% endfor %}" data-title="{{ movie.title|lower }}">
+            <div class="movie-card">
+                <div class="movie-rating">★ {{ movie.rating }}</div>
+                {% if movie.image_url %}
+                    <img src="{{ movie.image_url }}" alt="{{ movie.title }}">
+                {% else %}
+                    <img src="https://via.placeholder.com/220x330?text=No+Image" alt="No Image">
+                {% endif %}
+                <div class="movie-overlay">
+                    <div class="movie-title">{{ movie.title }}</div>
+                    <div class="movie-year">{{ movie.year }}</div>
+                    <span class="movie-genre">
+                        {% for genre in movie.genres.all %}
+                            {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
             </div>
-        </div>
         </a>
         {% endfor %}
         <div id="noResults">
@@ -162,7 +167,7 @@
 <script>
     const searchInput = document.getElementById('movieSearch');
     const filterBtns = document.querySelectorAll('.filter-btn');
-    const movieCards = document.querySelectorAll('.movie-card');
+    const movieLinks = document.querySelectorAll('.movie-link'); // เปลี่ยนมาจับที่แท็ก a แทน
     const noResults = document.getElementById('noResults');
 
     function filterMovies() {
@@ -170,17 +175,17 @@
         const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
         let visibleCount = 0;
 
-        movieCards.forEach(card => {
-            const title = card.dataset.title;
-            const genre = card.dataset.genre;
+        movieLinks.forEach(link => {
+            const title = link.dataset.title;
+            const genre = link.dataset.genre;
             const matchesSearch = title.includes(searchTerm);
             const matchesFilter = activeFilter === 'all' || genre.includes(activeFilter);
 
             if (matchesSearch && matchesFilter) {
-                card.style.display = "block";
+                link.style.display = "block"; // ซ่อน/แสดง ที่ตัวแท็ก a โดยตรง
                 visibleCount++;
             } else {
-                card.style.display = "none";
+                link.style.display = "none";
             }
         });
 
