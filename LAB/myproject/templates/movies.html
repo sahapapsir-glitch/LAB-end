@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Movies - Marvel Universe{% endblock %}
+
+{% block content %}
+<style>
+    /* Layout & General */
+    .movies-page { padding: 100px 40px 60px; max-width: 1400px; margin: 0 auto; min-height: 100vh; }
+    .page-header { margin-bottom: 40px; }
+    .page-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
+    .page-title::before { content: ''; width: 5px; height: 40px; background: linear-gradient(180deg, #00a8e1, #00d4aa); border-radius: 3px; box-shadow: var(--glow); }
+    .movies-count { color: rgba(0, 168, 225, 0.8); font-size: 14px; margin-top: 10px; font-weight: 500; }
+
+    /* Search & Filter Section */
+    .search-filter-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 50px; flex-wrap: wrap; gap: 20px; }
+    .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+    .filter-btn { 
+        padding: 10px 24px; 
+        border-radius: 30px; 
+        border: 1px solid rgba(255, 255, 255, 0.1); 
+        background: rgba(255, 255, 255, 0.03); 
+        color: rgba(255, 255, 255, 0.7); 
+        cursor: pointer; 
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        font-size: 0.9rem;
+        backdrop-filter: blur(5px);
+    }
+    .filter-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    .filter-btn.active { 
+        background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+        border-color: transparent; 
+        color: #000; 
+        font-weight: 700; 
+        box-shadow: var(--glow);
+    }
+    
+    .movies-search { position: relative; display: flex; align-items: center; width: 100%; max-width: 350px;}
+    #movieSearch { 
+        width: 100%; height: 48px; 
+        background: rgba(255, 255, 255, 0.03); 
+        border: 1px solid rgba(255, 255, 255, 0.1); 
+        border-radius: 25px; 
+        padding: 0 20px 0 25px; 
+        color: #fff; 
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none; 
+        transition: all 0.3s ease; 
+    }
+    #movieSearch:focus { 
+        border-color: var(--primary); 
+        background: rgba(255, 255, 255, 0.05); 
+        box-shadow: 0 0 0 4px rgba(0, 168, 225, 0.15);
+    }
+
+    /* Movie Grid */
+    .movies-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 35px; }
+    .movie-card { 
+        position: relative; 
+        border-radius: 16px; 
+        overflow: hidden; 
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        background: #11131a; 
+        aspect-ratio: 2/3; 
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+    }
+    .movie-card:hover { 
+        transform: translateY(-12px); 
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 168, 225, 0.2); 
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+    .movie-card img { 
+        width: 100%; height: 100%; object-fit: cover; 
+        transition: transform 0.7s ease;
+    }
+    .movie-card:hover img {
+        transform: scale(1.08);
+    }
+    
+    .movie-rating { 
+        position: absolute; top: 15px; right: 15px; 
+        background: rgba(15, 16, 20, 0.8); 
+        backdrop-filter: blur(8px);
+        color: #ffd700; 
+        padding: 6px 10px; 
+        border-radius: 8px; 
+        font-size: 0.85rem; 
+        font-weight: 700; 
+        z-index: 10; 
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .movie-overlay { 
+        position: absolute; bottom: 0; left: 0; right: 0; 
+        padding: 40px 20px 20px; 
+        background: linear-gradient(to top, rgba(8, 9, 12, 1) 0%, rgba(8, 9, 12, 0.8) 40%, transparent 100%); 
+        transition: transform 0.3s ease;
+    }
+    .movie-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 5px; color: #fff; line-height: 1.3; }
+    .movie-year { font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); margin-bottom: 8px; }
+    .movie-genre { font-size: 0.75rem; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+    #noResults { text-align: center; padding: 100px 20px; grid-column: 1 / -1; display: none; }
+</style>
+
+<div class="movies-page">
+    <header class="page-header">
+        <h1 class="page-title">MCU Movies</h1>
+        <p class="movies-count"><span id="movieCount">0</span> movies displayed</p>
+    </header>
+
+    <div class="search-filter-section">
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All Genres</button>
+            <button class="filter-btn" data-filter="action">Action</button>
+            <button class="filter-btn" data-filter="adventure">Adventure</button>
+            <button class="filter-btn" data-filter="superhero">Superhero</button>
+            <button class="filter-btn" data-filter="sci-fi">Sci-Fi</button>
+            <button class="filter-btn" data-filter="fantasy">Fantasy</button>
+        </div>
+        <div class="movies-search">
+            <input type="text" id="movieSearch" placeholder="Search by title...">
+        </div>
+    </div>
+
+    <div class="movies-container" id="moviesContainer">
+        {% for movie in movies %}
+        <a href="{% url 'movie_detail' movie.pk %}" style="text-decoration: none;">
+        <div class="movie-card" data-genre="{% for g in movie.genres.all %}{{ g.name|lower }} {% endfor %}" data-title="{{ movie.title|lower }}">
+            <div class="movie-rating">★ {{ movie.rating }}</div>
+            {% if movie.image_url %}
+                <img src="{{ movie.image_url }}" alt="{{ movie.title }}">
+            {% else %}
+                <img src="https://via.placeholder.com/220x330?text=No+Image" alt="No Image">
+            {% endif %}
+            <div class="movie-overlay">
+                <div class="movie-title">{{ movie.title }}</div>
+                <div class="movie-year">{{ movie.year }}</div>
+                <span class="movie-genre">
+                    {% for genre in movie.genres.all %}
+                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+        </div>
+        </a>
+        {% endfor %}
+        <div id="noResults">
+            <p style="color: rgba(255,255,255,0.5); font-size: 1.1rem;">ไม่พบข้อมูลภาพยนตร์ที่ค้นหา</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById('movieSearch');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const movieCards = document.querySelectorAll('.movie-card');
+    const noResults = document.getElementById('noResults');
+
+    function filterMovies() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+        let visibleCount = 0;
+
+        movieCards.forEach(card => {
+            const title = card.dataset.title;
+            const genre = card.dataset.genre;
+            const matchesSearch = title.includes(searchTerm);
+            const matchesFilter = activeFilter === 'all' || genre.includes(activeFilter);
+
+            if (matchesSearch && matchesFilter) {
+                card.style.display = "block";
+                visibleCount++;
+            } else {
+                card.style.display = "none";
+            }
+        });
+
+        document.getElementById('movieCount').textContent = visibleCount;
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener('input', filterMovies);
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterMovies();
+        });
+    });
+
+    filterMovies(); // Initial run
+</script>
+{% endblock %}

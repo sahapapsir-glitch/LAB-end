@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Members - Marvel Universe{% endblock %}
+
+{% block content %}
+<style>
+    .member-page {
+        padding: 120px 40px 60px;
+        max-width: 1200px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .member-grid {
+        display: grid;
+        /* ปรับให้แสดง 3 คอลัมน์ในจอใหญ่ และลดลงตามขนาดจอ */
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 50px;
+    }
+    .member-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 30px;
+        transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .member-card:hover {
+        transform: translateY(-10px);
+        border-color: #00a8e1;
+        box-shadow: 0 10px 30px rgba(0, 168, 225, 0.2);
+    }
+    .member-avatar {
+        width: 120px;
+        height: 120px;
+        /* ใช้ Gradient สีฟ้า-เขียวตามธีม Marvel ของคุณ */
+        background: linear-gradient(45deg, #00a8e1, #00d4aa);
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: bold;
+        color: white;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .member-name { 
+        font-size: 1.4rem; 
+        margin-bottom: 8px; 
+        font-weight: 600;
+    }
+    .member-id { 
+        color: #00a8e1; 
+        font-family: 'Courier New', Courier, monospace; 
+        font-size: 1rem;
+        background: rgba(0, 168, 225, 0.1);
+        padding: 4px 12px;
+        border-radius: 20px;
+        display: inline-block;
+    }
+</style>
+
+<div class="member-page">
+    <h1 style="font-size: 2.5rem; margin-bottom: 10px;">ผู้จัดทำเว็บไซต์</h1>
+    <p style="color: rgba(255,255,255,0.6); font-size: 1.1rem;">ทีมพัฒนา Website</p>
+
+    <div class="member-grid">
+        <div class="member-card">
+            <div class="member-avatar">S</div>
+            <div class="member-name">Sahapap Siripon</div>
+            <div class="member-id">ID: 6XXXXXXXX</div>
+        </div>
+
+        <div class="member-card">
+            <div class="member-avatar">A</div>
+            <div class="member-name">Anucha Wongsuwan</div>
+            <div class="member-id">ID: 6XXXXXXXX</div>
+        </div>
+
+        <div class="member-card">
+            <div class="member-avatar">K</div>
+            <div class="member-name">Kanya Rattana</div>
+            <div class="member-id">ID: 6XXXXXXXX</div>
+        </div>
+
+        <div class="member-card">
+            <div class="member-avatar">N</div>
+            <div class="member-name">Nattapol Srisai</div>
+            <div class="member-id">ID: 6XXXXXXXX</div>
+        </div>
+
+        <div class="member-card">
+            <div class="member-avatar">P</div>
+            <div class="member-name">Preecha Jaidee</div>
+            <div class="member-id">ID: 6XXXXXXXX</div>
+        </div>
+
+        <div class="member-card">
+            <div class="member-avatar">W</div>
+            <div class="member-name">Wipawee Sangthong</div>
+            <div class="member-id">ID: 6XXXXXXXX</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

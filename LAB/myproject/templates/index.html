@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Marvel Universe - Home{% endblock %}
+
+{% block content %}
+<style>
+    /* Hero Section - ปรับให้ดู Cinematic และเต็มตาขึ้น */
+    .hero {
+        position: relative;
+        width: 100%;
+        height: 100vh; /* ให้เต็มจอพอดี */
+        margin-top: -80px; /* ดึงภาพขึ้นไปซ่อนใต้ Navbar */
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+    }
+
+    .hero-slider {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+    }
+
+    .slide {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        opacity: 0;
+        transition: opacity 1.5s ease-in-out, transform 8s linear; /* เพิ่มลูกเล่นค่อยๆ ซูมเบาๆ ตอนสไลด์ */
+        object-fit: cover;
+        transform: scale(1.05);
+    }
+
+    .slide.active { 
+        opacity: 0.7; 
+        transform: scale(1);
+    }
+
+    .hero-overlay {
+        position: absolute;
+        bottom: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(to top, var(--dark) 0%, rgba(8, 9, 12, 0.5) 40%, transparent 100%);
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        max-width: 800px;
+        padding: 0 20px;
+        transform: translateY(40px); /* ดันลงมานิดนึงให้อยู่ตรงกลางพอดี */
+    }
+
+    .hero-title {
+        font-family: 'Montserrat', sans-serif;
+        font-size: clamp(2.8rem, 7vw, 5.5rem);
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+        text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    .hero-btn {
+        padding: 16px 45px;
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        color: #000;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-block;
+        box-shadow: var(--glow);
+    }
+
+    .hero-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(0, 168, 225, 0.5);
+    }
+
+    /* Featured Section */
+    .section-padding { padding: 80px 5%; max-width: 1400px; margin: 0 auto; }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 40px;
+    }
+
+    .section-subtitle {
+        color: var(--primary); 
+        letter-spacing: 3px; 
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .view-all { 
+        color: rgba(255,255,255,0.6); 
+        text-decoration: none; 
+        font-weight: 500; 
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .view-all:hover { color: var(--primary); transform: translateX(5px); }
+
+    /* Movie Grid (Sync with movies.html) */
+    .movies-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 35px; }
+    .movie-card { 
+        position: relative; 
+        border-radius: 16px; 
+        overflow: hidden; 
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        background: #11131a; 
+        aspect-ratio: 2/3; 
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        display: block; /* For a tag */
+        text-decoration: none;
+    }
+    .movie-card:hover { 
+        transform: translateY(-12px); 
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 168, 225, 0.2); 
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+    .movie-card img { 
+        width: 100%; height: 100%; object-fit: cover; 
+        transition: transform 0.7s ease;
+    }
+    .movie-card:hover img { transform: scale(1.08); }
+    
+    .movie-rating { 
+        position: absolute; top: 15px; right: 15px; 
+        background: rgba(15, 16, 20, 0.8); 
+        backdrop-filter: blur(8px);
+        color: #ffd700; 
+        padding: 6px 10px; 
+        border-radius: 8px; 
+        font-size: 0.85rem; 
+        font-weight: 700; 
+        z-index: 10; 
+        display: flex; align-items: center; gap: 5px;
+        border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .movie-overlay { 
+        position: absolute; bottom: 0; left: 0; right: 0; 
+        padding: 40px 20px 20px; 
+        background: linear-gradient(to top, rgba(8, 9, 12, 1) 0%, rgba(8, 9, 12, 0.8) 40%, transparent 100%); 
+    }
+    .movie-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 5px; color: #fff; line-height: 1.3; }
+    .movie-year { font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); }
+
+    /* Stats Grid */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        background: rgba(255,255,255,0.02);
+        padding: 60px 5%;
+        border-radius: 24px;
+        border: 1px solid rgba(255,255,255,0.05);
+        margin-top: 80px;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-card { text-align: center; }
+    .stat-number {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 3.5rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 5px;
+        filter: drop-shadow(0 5px 15px rgba(0, 168, 225, 0.2));
+    }
+    .stat-label { 
+        color: rgba(255,255,255,0.6); 
+        text-transform: uppercase; 
+        letter-spacing: 2px; 
+        font-size: 0.85rem; 
+        font-weight: 600;
+    }
+</style>
+
+<section class="hero">
+    <div class="hero-slider">
+        <img class="slide active" src="https://img10.hotstar.com/image/upload/f_auto,q_auto/sources/r1/cms/prod/2743/1372743-i-43a76dcaf1fd" alt="Avengers">
+        <img class="slide" src="https://img10.hotstar.com/image/upload/f_auto,q_auto/sources/r1/cms/prod/4908/1374908-i-7da93f401ac7" alt="Marvel Movies">
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">Marvel Cinematic<br><span style="color: var(--primary)">Universe</span></h1>
+        <a href="{% url 'movies' %}" class="hero-btn">DISCOVER MOVIES</a>
+    </div>
+</section>
+
+<section class="section-padding" id="featured">
+    <div class="section-header">
+        <div>
+            <p class="section-subtitle">RECOMMENDED</p>
+            <h2 class="section-title">ภาพยนตร์แนะนำ</h2>
+        </div>
+        <a href="{% url 'movies' %}" class="view-all">ดูทั้งหมด <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+
+    <div class="movies-container">
+        {% for movie in featured_movies %}
+        <a href="{% url 'movie_detail' movie.pk %}" class="movie-card">
+            <div class="movie-rating">★ {{ movie.rating }}</div>
+            {% if movie.image_url %}
+                <img src="{{ movie.image_url }}" alt="{{ movie.title }}">
+            {% else %}
+                <img src="https://via.placeholder.com/220x330?text=No+Image" alt="No Image">
+            {% endif %}
+            <div class="movie-overlay">
+                <div class="movie-title">{{ movie.title }}</div>
+                <div class="movie-year">{{ movie.year }}</div>
+            </div>
+        </a>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.02); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
+            <p style="color: rgba(255,255,255,0.5); font-size: 1.1rem;">กำลังอัพเดทข้อมูลภาพยนตร์...</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-number">30+</div>
+            <div class="stat-label">MOVIES</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">15Y</div>
+            <div class="stat-label">OF JOURNEY</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">80+</div>
+            <div class="stat-label">CHARACTERS</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">POSSIBILITIES</div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Cinematic Slider Logic
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+
+    if(slides.length > 1) {
+        setInterval(() => {
+            slides[current].classList.remove('active');
+            current = (current + 1) % slides.length;
+            slides[current].classList.add('active');
+        }, 6000); // เปลี่ยนภาพทุกๆ 6 วินาทีเพื่อให้ดูสมูท
+    }
+</script>
+{% endblock %}

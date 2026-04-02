@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - Marvel Universe{% endblock %}
+
+{% block content %}
+<style>
+    /* นำเข้าฟอนต์ */
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Montserrat:wght@700;800;900&display=swap');
+
+    .movie-detail-page {
+        position: relative;
+        min-height: 100vh;
+        color: #fff;
+        font-family: 'Kanit', sans-serif;
+        padding-bottom: 100px;
+        overflow-x: hidden;
+    }
+
+    /* ฉากหลังแบบ Cinematic ไล่สีกลืนไปกับพื้นเว็บ */
+    .hero-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 110vh;
+        background-image: url('{{ movie.image_url }}');
+        background-size: cover;
+        background-position: top center;
+        background-attachment: fixed;
+        z-index: -2;
+    }
+
+    .hero-vignette {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 110vh;
+        /* ไล่สีจากบนลงล่าง และจากขอบเข้ามาตรงกลาง */
+        background: radial-gradient(circle at 70% 30%, transparent 20%, rgba(8, 9, 12, 0.85) 75%),
+                    linear-gradient(to bottom, rgba(8, 9, 12, 0.3) 0%, rgba(8, 9, 12, 0.95) 70%, #08090c 100%);
+        z-index: -1;
+    }
+
+    .container-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 120px 40px 0;
+        position: relative;
+        animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: rgba(255,255,255,0.6);
+        text-decoration: none;
+        margin-bottom: 30px;
+        font-weight: 500;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+        color: #fff;
+        transform: translateX(-5px);
+        text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+
+    .movie-detail-container {
+        display: flex;
+        gap: 60px;
+        align-items: center;
+    }
+
+    /* โปสเตอร์สไตล์พรีเมียม */
+    .movie-poster-wrapper {
+        flex: 0 0 350px;
+        position: relative;
+    }
+
+    /* แสงสะท้อนใต้โปสเตอร์ (Glow effect) */
+    .movie-poster-wrapper::after {
+        content: '';
+        position: absolute;
+        top: 10%;
+        left: 5%;
+        width: 90%;
+        height: 90%;
+        background: inherit;
+        filter: blur(40px);
+        background-image: url('{{ movie.image_url }}');
+        background-size: cover;
+        z-index: -1;
+        opacity: 0.6;
+    }
+
+    .movie-poster {
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1);
+        position: relative;
+    }
+
+    .movie-poster img {
+        width: 100%;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* ส่วนข้อมูลภาพยนตร์ */
+    .movie-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .movie-title {
+        font-family: 'Montserrat', sans-serif;
+        font-size: clamp(3rem, 6vw, 5rem);
+        font-weight: 900;
+        line-height: 1.1;
+        margin: 0;
+        text-transform: uppercase;
+        background: linear-gradient(to bottom, #ffffff, #b3b3b3);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0px 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* ข้อมูล Meta จัดเรียงแบบ Minimal */
+    .movie-meta-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 1.1rem;
+        color: rgba(255,255,255,0.8);
+        font-weight: 500;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dot-separator {
+        color: rgba(255,255,255,0.3);
+        font-size: 1.2rem;
+    }
+
+    .rating-badge {
+        color: #ffd700;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .genre-list {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .genre-tag {
+        padding: 4px 14px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 50px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* กล่องเรื่องย่อแบบ Glassmorphism */
+    .movie-description {
+        margin-top: 15px;
+        background: rgba(20, 24, 34, 0.6);
+        padding: 35px 40px;
+        border-radius: 24px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .movie-description h3 {
+        margin-top: 0;
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .movie-description p {
+        color: rgba(255,255,255,0.85);
+        line-height: 2; /* ระยะบรรทัดกว้าง อ่านสบายตา */
+        font-size: 1.15rem;
+        font-weight: 300;
+        margin: 0;
+    }
+
+    /* ปุ่มหลอกๆ ให้ดูสมจริง */
+    .action-buttons {
+        display: flex;
+        gap: 20px;
+        margin-top: 10px;
+    }
+
+    .btn-play {
+        padding: 15px 35px;
+        background: #fff;
+        color: #000;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-play:hover {
+        transform: scale(1.05);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 992px) {
+        .movie-detail-container {
+            flex-direction: column;
+            text-align: center;
+        }
+        .movie-poster-wrapper {
+            flex: 0 0 auto;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .movie-meta-bar, .genre-list, .action-buttons {
+            justify-content: center;
+        }
+        .movie-description {
+            text-align: left;
+            padding: 25px;
+        }
+    }
+</style>
+
+<div class="hero-bg"></div>
+<div class="hero-vignette"></div>
+
+<div class="movie-detail-page">
+    <div class="container-wrapper">
+        <a href="{% url 'movies' %}" class="back-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            กลับสู่หน้ารวมภาพยนตร์
+        </a>
+        
+        <div class="movie-detail-container">
+            <div class="movie-poster-wrapper">
+                <div class="movie-poster">
+                    {% if movie.image_url %}
+                        <img src="{{ movie.image_url }}" alt="{{ movie.title }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/350x525?text=No+Image" alt="No Image">
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="movie-info">
+                <h1 class="movie-title">{{ movie.title }}</h1>
+                
+                <div class="movie-meta-bar">
+                    <span class="meta-item">{{ movie.year }}</span>
+                    <span class="dot-separator">•</span>
+                    <span class="meta-item rating-badge">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                        </svg>
+                        {{ movie.rating }}
+                    </span>
+                    <span class="dot-separator">•</span>
+                    <div class="genre-list">
+                        {% for genre in movie.genres.all %}
+                            <span class="genre-tag">{{ genre.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="movie-description">
+                    <h3>เรื่องย่อ</h3>
+                    <p>{{ movie.description|default:"ยังไม่มีข้อมูลเรื่องย่อสำหรับภาพยนตร์เรื่องนี้" }}</p>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="{% if movie.trailer_url %}{{ movie.trailer_url }}{% else %}#{% endif %}" target="_blank" class="btn-play">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        ดูตัวอย่าง
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
