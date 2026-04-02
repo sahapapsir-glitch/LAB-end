@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Marvel Universe{% endblock %}</title>
+    
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <style>
         :root {
             --primary: #00a8e1;
             --secondary: #00d4aa;
-            --dark: #08090c; /* ปรับให้มืดลง */
+            --dark: #08090c;
             --card-bg: rgba(255, 255, 255, 0.03);
             --glass: rgba(8, 9, 12, 0.7);
             --glow: 0 8px 25px rgba(0, 168, 225, 0.3);
@@ -161,11 +165,15 @@
             transition: 0.3s;
             border: 1px solid rgba(255, 255, 255, 0.1);
             text-decoration: none;
+            color: #fff; /* เพิ่มสีขาวให้ไอคอน */
+            font-size: 1.2rem; /* ปรับขนาดไอคอนให้พอดี */
         }
 
         .social-icon:hover {
             background: var(--primary);
             transform: translateY(-5px);
+            color: #fff;
+            box-shadow: var(--glow); /* เพิ่มเอฟเฟกต์เรืองแสงตอน hover ให้เข้ากับตีม */
         }
 
         .footer-bottom {
@@ -242,11 +250,13 @@
             <div>
                 <h3 class="footer-title">ติดตามเรา</h3>
                 <p style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">School of Information Technology</p>
+                
                 <div class="social-links">
-                    <a href="#" class="social-icon">🔵</a> 
-                    <a href="#" class="social-icon">📸</a> 
-                    <a href="#" class="social-icon">🐦</a> 
+                    <a href="https://www.instagram.com" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a> 
+                    <a href="https://www.facebook.com" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a> 
+                    <a href="https://www.line.me/th/" class="social-icon" aria-label="Line"><i class="fab fa-line"></i></a> 
                 </div>
+                
             </div>
         </div>
 
